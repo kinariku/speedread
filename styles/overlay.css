@@ -1,0 +1,709 @@
+#speedread-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vw, 24px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+}
+
+#speedread-shell.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#speedread-shell.theme-light {
+  --sr-bg: rgba(245, 247, 250, 0.5);
+  --sr-surface: #f8f8f8;
+  --sr-fulltext-surface: #ffffff;
+  --sr-text: #111827;
+  --sr-muted: rgba(17, 24, 39, 0.54);
+  --sr-border: rgba(17, 24, 39, 0.1);
+  --sr-accent: #41c9b4;
+  --sr-accent-soft: rgba(65, 201, 180, 0.22);
+  --sr-orp: #41c9b4;
+  --sr-control-bg: rgba(17, 24, 39, 0.03);
+  --sr-control-border: rgba(17, 24, 39, 0.16);
+  --sr-shadow: 0 28px 76px rgba(17, 24, 39, 0.16);
+  --sr-play-shadow: 0 10px 24px rgba(65, 201, 180, 0.38);
+  --sr-slider-knob-fill: var(--sr-accent);
+}
+
+#speedread-shell.theme-dark {
+  --sr-bg: rgba(7, 10, 14, 0.62);
+  --sr-surface: #1b222c;
+  --sr-fulltext-surface: rgba(16, 20, 26, 0.92);
+  --sr-text: #ecf1f6;
+  --sr-muted: rgba(236, 241, 246, 0.56);
+  --sr-border: rgba(255, 255, 255, 0.15);
+  --sr-accent: #41c9b4;
+  --sr-accent-soft: rgba(65, 201, 180, 0.22);
+  --sr-orp: #41c9b4;
+  --sr-control-bg: rgba(255, 255, 255, 0.04);
+  --sr-control-border: rgba(255, 255, 255, 0.22);
+  --sr-shadow: 0 36px 92px rgba(0, 0, 0, 0.46);
+  --sr-play-shadow: 0 8px 20px rgba(8, 20, 11, 0.28);
+  --sr-slider-knob-fill: var(--sr-accent);
+}
+
+#speedread-shell .speedread-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--sr-bg);
+  backdrop-filter: blur(2px);
+}
+
+#speedread-shell .speedread-popup {
+  position: relative;
+  width: min(1120px, calc(100vw - 24px));
+  height: min(86vh, 920px);
+  max-height: calc(100vh - 16px);
+  border-radius: 20px;
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface);
+  color: var(--sr-text);
+  box-shadow: var(--sr-shadow);
+  backdrop-filter: blur(8px);
+  padding: clamp(14px, 2.2vw, 24px);
+  display: grid;
+  grid-template-rows: auto 1fr auto auto auto auto;
+  gap: clamp(8px, 1.2vh, 14px);
+  overflow: hidden;
+  --sr-font-multiplier: 1;
+}
+
+#speedread-shell .speedread-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 30;
+  transition: opacity 140ms ease;
+}
+
+#speedread-shell .speedread-title-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 0;
+  max-width: calc(100% - 220px);
+  text-align: center;
+  pointer-events: none;
+}
+
+#speedread-shell .speedread-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#speedread-shell #speedread-source {
+  display: none;
+}
+
+#speedread-shell .speedread-header-actions {
+  display: inline-flex;
+  gap: 6px;
+  justify-self: end;
+  position: relative;
+  z-index: 60;
+  margin-right: -2px;
+}
+
+#speedread-shell.theme-light #speedread-theme-toggle {
+  background: #111827;
+  border-color: #111827;
+  color: #f9fafb;
+}
+
+#speedread-shell.theme-dark #speedread-theme-toggle {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #111827;
+}
+
+#speedread-shell .speedread-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  min-height: 0;
+  overflow: hidden;
+  padding: min(5vh, 42px) clamp(8px, 1vw, 14px);
+  position: relative;
+  z-index: 1;
+}
+
+#speedread-shell .speedread-focus-line {
+  height: 1px;
+  width: 100%;
+  background: color-mix(in oklab, var(--sr-muted), transparent 54%);
+}
+
+#speedread-shell #speedread-chunk {
+  min-height: 1.35em;
+  width: fit-content;
+  max-width: 100%;
+  align-self: center;
+  margin: clamp(20px, 2.5vh, 28px) 0;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(52px, calc(8vw * var(--sr-font-multiplier)), calc(88px * var(--sr-font-multiplier)));
+  line-height: 1.16;
+  font-weight: 640;
+  letter-spacing: 0.01em;
+}
+
+#speedread-shell #speedread-chunk .sr-orp {
+  color: var(--sr-orp);
+}
+
+#speedread-shell .speedread-control-stack {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  z-index: 1;
+}
+
+#speedread-shell #speedread-hud {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--sr-muted);
+  opacity: 0.34;
+  transition: opacity 140ms ease;
+}
+
+#speedread-shell .speedread-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0.42;
+  transition: opacity 140ms ease;
+}
+
+#speedread-shell .speedread-utility-btn,
+#speedread-shell .speedread-transport-btn {
+  appearance: none;
+  border: 1px solid var(--sr-control-border);
+  background: var(--sr-control-bg);
+  color: var(--sr-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#speedread-shell .speedread-utility-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+}
+
+#speedread-shell .speedread-utility-btn.is-active {
+  background: color-mix(in oklab, var(--sr-accent), transparent 88%);
+  border-color: color-mix(in oklab, var(--sr-control-border), var(--sr-accent) 16%);
+}
+
+#speedread-shell #speedread-settings.speedread-utility-btn.is-active {
+  background: var(--sr-control-bg);
+  border-color: var(--sr-control-border);
+}
+
+#speedread-shell .speedread-transport-btn.is-active {
+  background: color-mix(in oklab, var(--sr-accent), transparent 88%);
+  border-color: color-mix(in oklab, var(--sr-control-border), var(--sr-accent) 16%);
+}
+
+#speedread-shell .speedread-transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#speedread-shell .speedread-transport-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+}
+
+#speedread-shell .speedread-transport-btn.is-primary {
+  width: 56px;
+  height: 56px;
+  border-color: color-mix(in oklab, var(--sr-control-border), var(--sr-accent) 24%);
+  background: radial-gradient(circle at 30% 28%, color-mix(in oklab, var(--sr-accent), white 12%), var(--sr-accent));
+  color: #f5fff8;
+  box-shadow: var(--sr-play-shadow);
+}
+
+#speedread-shell .speedread-utility-btn:disabled,
+#speedread-shell .speedread-transport-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#speedread-shell .speedread-icon {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#speedread-shell .speedread-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  stroke: currentColor;
+  display: block;
+}
+
+#speedread-shell .speedread-advanced {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(320px, calc(100vw - 44px));
+  max-height: min(50vh, 410px);
+  overflow: auto;
+  border: 1px solid color-mix(in oklab, var(--sr-border), transparent 26%);
+  background: #ffffff;
+  color: var(--sr-text);
+  border-radius: 10px;
+  padding: 12px 12px 12px 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  opacity: 1;
+  z-index: 140;
+  display: grid;
+  gap: 10px;
+  pointer-events: auto;
+  --sr-advanced-bg: #ffffff;
+}
+
+#speedread-shell #speedread-settings {
+  position: relative;
+  z-index: 150;
+}
+
+#speedread-shell.theme-light .speedread-advanced {
+  background: #ffffff;
+  --sr-advanced-bg: #ffffff;
+}
+
+#speedread-shell.theme-dark .speedread-advanced {
+  background: #161d25;
+  border-color: color-mix(in oklab, var(--sr-border), transparent 10%);
+  --sr-advanced-bg: #161d25;
+}
+
+#speedread-shell .speedread-advanced[hidden] {
+  display: none !important;
+}
+
+#speedread-shell .speedread-advanced::before {
+  display: none;
+}
+
+#speedread-shell .speedread-mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#speedread-shell .speedread-mode-row + .speedread-panel-label {
+  margin-top: 4px;
+}
+
+#speedread-shell .speedread-panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: color-mix(in oklab, var(--sr-text), var(--sr-muted) 28%);
+}
+
+#speedread-shell .speedread-panel-label {
+  margin: 0;
+  font-size: 12px;
+  color: color-mix(in oklab, var(--sr-muted), transparent 10%);
+  text-align: left;
+  width: 100%;
+}
+
+#speedread-shell .speedread-chip {
+  appearance: none;
+  border: 1px solid color-mix(in oklab, var(--sr-border), transparent 28%);
+  background: transparent;
+  color: color-mix(in oklab, var(--sr-text), var(--sr-muted) 36%);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 10px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+#speedread-shell .speedread-chip:hover,
+#speedread-shell .speedread-chip:focus-visible {
+  border-color: color-mix(in oklab, var(--sr-control-border), var(--sr-accent) 12%);
+  background: color-mix(in oklab, var(--sr-accent-soft), transparent 62%);
+  outline: none;
+}
+
+#speedread-shell .speedread-chip.is-active {
+  border-color: var(--sr-accent);
+  background: color-mix(in oklab, var(--sr-accent), transparent 84%);
+  color: color-mix(in oklab, var(--sr-accent), var(--sr-text) 18%);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sr-accent), transparent 18%);
+}
+
+#speedread-shell .speedread-size-row {
+  margin: 0;
+  padding-top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+#speedread-shell .speedread-fulltext-mode-row {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in oklab, var(--sr-border), transparent 30%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#speedread-shell .speedread-fulltext-mode-row .speedread-panel-label {
+  flex: 1;
+  text-align: left;
+}
+
+#speedread-shell .speedread-switch {
+  appearance: none;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--sr-control-border), transparent 24%);
+  background: color-mix(in oklab, var(--sr-control-bg), transparent 10%);
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+
+#speedread-shell .speedread-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--sr-muted), white 30%);
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+#speedread-shell .speedread-switch.is-active {
+  background: color-mix(in oklab, var(--sr-accent), transparent 68%);
+  border-color: color-mix(in oklab, var(--sr-accent), var(--sr-control-border) 35%);
+}
+
+#speedread-shell .speedread-switch.is-active .speedread-switch-thumb {
+  transform: translateX(20px);
+  background: var(--sr-accent);
+}
+
+#speedread-shell .speedread-size-slider {
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--sr-accent), white 8%) 0%,
+    color-mix(in oklab, var(--sr-accent), white 8%) var(--sr-size-progress, 0%),
+    color-mix(in oklab, var(--sr-control-border), transparent 42%) var(--sr-size-progress, 0%),
+    color-mix(in oklab, var(--sr-control-border), transparent 42%) 100%
+  );
+  border: 0;
+  outline: none;
+}
+
+#speedread-shell .speedread-size-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--sr-accent);
+  background: var(--sr-slider-knob-fill);
+  cursor: pointer;
+}
+
+#speedread-shell .speedread-size-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  border: 0;
+  background: color-mix(in oklab, var(--sr-control-border), transparent 42%);
+}
+
+#speedread-shell .speedread-size-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--sr-accent), white 8%);
+}
+
+#speedread-shell .speedread-size-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--sr-accent);
+  background: var(--sr-slider-knob-fill);
+  cursor: pointer;
+}
+
+#speedread-shell .speedread-size-value {
+  text-align: center;
+  min-width: 54px;
+  font-size: 15px;
+  font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--sr-text), var(--sr-muted) 22%);
+}
+
+#speedread-shell .speedread-fulltext-trigger {
+  position: static;
+  align-self: center;
+  margin-top: 10px;
+  appearance: none;
+  border: 1px solid color-mix(in oklab, var(--sr-control-border), transparent 20%);
+  background: color-mix(in oklab, var(--sr-control-bg), transparent 10%);
+  color: color-mix(in oklab, var(--sr-text), var(--sr-muted) 20%);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+#speedread-shell .speedread-stage:has(#speedread-chunk:hover) .speedread-fulltext-trigger,
+#speedread-shell .speedread-stage.is-fulltext-cta-hover .speedread-fulltext-trigger,
+#speedread-shell .speedread-fulltext-trigger:hover,
+#speedread-shell .speedread-fulltext-trigger.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+#speedread-shell .speedread-fulltext-panel {
+  position: absolute;
+  inset: 20px 0;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  background: var(--sr-fulltext-surface, var(--sr-surface));
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+#speedread-shell .speedread-fulltext-panel[hidden] {
+  display: none !important;
+}
+
+#speedread-shell .speedread-fulltext-close-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in oklab, var(--sr-muted), var(--sr-text) 24%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+#speedread-shell .speedread-fulltext-content {
+  overflow: auto;
+  max-height: 100%;
+  height: 100%;
+  line-height: 1.8;
+  font-size: 14px;
+  text-align: left;
+  padding: 20px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.7) transparent;
+}
+
+#speedread-shell .speedread-fulltext-content::-webkit-scrollbar {
+  width: 10px;
+}
+
+#speedread-shell .speedread-fulltext-content::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 999px;
+}
+
+#speedread-shell .speedread-fulltext-content::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.75);
+  border-radius: 999px;
+  border: 2px solid transparent;
+}
+
+#speedread-shell.theme-dark .speedread-fulltext-content {
+  scrollbar-color: rgba(148, 163, 184, 0.6) transparent;
+}
+
+#speedread-shell.theme-dark .speedread-fulltext-content::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.6);
+  border-color: transparent;
+}
+
+#speedread-shell .speedread-fulltext-row {
+  margin: 0 0 4px 0;
+}
+
+#speedread-shell .speedread-fulltext-chunk {
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+#speedread-shell .speedread-fulltext-chunk.is-current {
+  border-color: #41c9b4;
+  background: color-mix(in oklab, #41c9b4, transparent 82%);
+}
+
+#speedread-shell .speedread-stage.is-fulltext-open .speedread-focus-line,
+#speedread-shell .speedread-stage.is-fulltext-open #speedread-chunk,
+#speedread-shell .speedread-stage.is-fulltext-open .speedread-fulltext-trigger {
+  display: none;
+}
+
+#speedread-shell .speedread-stage.is-fulltext-open .speedread-fulltext-panel {
+  display: grid !important;
+  width: 100%;
+  height: auto;
+  justify-self: stretch;
+}
+
+#speedread-shell #speedread-hint {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--sr-muted);
+  text-align: center;
+  opacity: 0.3;
+  transition: opacity 140ms ease;
+}
+
+#speedread-shell .speedread-brand {
+  display: inline-flex;
+  justify-self: center;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.74;
+  margin-top: 2px;
+}
+
+#speedread-shell .speedread-brand img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+}
+
+#speedread-shell .speedread-brand-name {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--sr-text), var(--sr-muted) 35%);
+}
+
+#speedread-shell .speedread-popup:hover #speedread-hud,
+#speedread-shell .speedread-popup:hover .speedread-controls,
+#speedread-shell .speedread-popup:hover #speedread-hint,
+#speedread-shell .speedread-popup:focus-within #speedread-hud,
+#speedread-shell .speedread-popup:focus-within .speedread-controls,
+#speedread-shell .speedread-popup:focus-within #speedread-hint {
+  opacity: 0.94;
+}
+
+@media (max-width: 768px) {
+  #speedread-shell {
+    padding: 6px;
+  }
+
+  #speedread-shell .speedread-popup {
+    width: calc(100vw - 12px);
+    height: min(90vh, 760px);
+    border-radius: 14px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  #speedread-shell #speedread-chunk {
+    font-size: clamp(40px, calc(11vw * var(--sr-font-multiplier)), calc(64px * var(--sr-font-multiplier)));
+  }
+
+  #speedread-shell .speedread-transport {
+    gap: 8px;
+  }
+
+  #speedread-shell .speedread-transport-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  #speedread-shell .speedread-transport-btn.is-primary {
+    width: 50px;
+    height: 50px;
+  }
+}
